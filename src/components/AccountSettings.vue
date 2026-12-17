@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { toast } from "vue-sonner";
 import { authApi } from "@/api/authApi";
 import { useAuthStore } from "@/stores/authStore";
+import BaseModal from "./BaseModal.vue";
+import { useModal } from "@/composables/useModal";
 
 const auth = useAuthStore();
 const queryClient = useQueryClient();
@@ -14,7 +16,8 @@ const pw = reactive({ currentPassword: "", newPassword: "", confirm: "" });
 const { mutate: changePassword, isPending: changing } = useMutation({
   mutationFn: (p) => authApi.changePassword(p),
 });
-
+const selectedUser = ref(null);
+const { isOpen, openModal, closeModal } = useModal();
 const submitPassword = () => {
   if (pw.newPassword.length < 6)
     return toast.error("كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف");
@@ -47,7 +50,7 @@ const { mutate: createUser, isPending: creating } = useMutation({
   mutationFn: (p) => authApi.createUser(p),
   onSuccess: invalidateUsers,
 });
-const { mutate: removeUser } = useMutation({
+const { mutate: removeUser, isPending: deleting } = useMutation({
   mutationFn: (id) => authApi.deleteUser(id),
   onSuccess: invalidateUsers,
 });
@@ -72,11 +75,16 @@ const submitUser = () => {
     },
   );
 };
-
+const openDeleteUserModal = (user) => {
+  selectedUser.value = user;
+  openModal();
+};
 const deleteUser = (user) => {
-  if (!window.confirm(`حذف المستخدم "${user.name}"؟`)) return;
   removeUser(user._id, {
-    onSuccess: () => toast.success("تم حذف المستخدم"),
+    onSuccess: () => {
+      toast.success("تم حذف المستخدم");
+      closeModal();
+    },
     onError: (err) => toast.error(err.message),
   });
 };
@@ -85,7 +93,10 @@ const deleteUser = (user) => {
 <template>
   <section :class="panel">
     <header class="mb-2.5"><h2>حسابي</h2></header>
-    <form class="grid grid-cols-1 sm:grid-cols-2 gap-3" @submit.prevent="submitPassword">
+    <form
+      class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      @submit.prevent="submitPassword"
+    >
       <label class="flex flex-col gap-1"
         ><span class="text-[.82em] text-(--muted) font-medium"
           >كلمة المرور الحالية</span
@@ -95,6 +106,7 @@ const deleteUser = (user) => {
           dir="ltr"
           v-model="pw.currentPassword"
           autocomplete="current-password"
+          required
       /></label>
       <span class="hidden sm:block"></span>
       <label class="flex flex-col gap-1"
@@ -106,6 +118,7 @@ const deleteUser = (user) => {
           dir="ltr"
           v-model="pw.newPassword"
           autocomplete="new-password"
+          required
       /></label>
       <label class="flex flex-col gap-1"
         ><span class="text-[.82em] text-(--muted) font-medium"
@@ -116,10 +129,11 @@ const deleteUser = (user) => {
           dir="ltr"
           v-model="pw.confirm"
           autocomplete="new-password"
+          required
       /></label>
       <div>
         <button class="btn primary" type="submit" :disabled="changing">
-          تغيير كلمة المرور
+          {{ changing ? "جاري الحفظ..." : "حفظ" }}
         </button>
       </div>
     </form>
@@ -127,34 +141,52 @@ const deleteUser = (user) => {
 
   <section v-if="auth.isAdmin" :class="panel">
     <header class="mb-2.5"><h2>المستخدمون</h2></header>
-    <form class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" @submit.prevent="submitUser">
-      <input
-        type="text"
-        v-model.trim="newUser.name"
-        placeholder="الاسم"
-        autocomplete="off"
-      />
-      <input
-        type="text"
-        dir="ltr"
-        v-model.trim="newUser.email"
-        placeholder="البريد الإلكتروني"
-        autocomplete="off"
-      />
-      <input
-        :type="showPw ? 'text' : 'password'"
-        dir="ltr"
-        v-model="newUser.password"
-        placeholder="كلمة المرور (6+)"
-        autocomplete="new-password"
-      />
-      <select v-model="newUser.role">
-        <option value="staff">موظف (بدون نسخ احتياطي/استيراد)</option>
-        <option value="admin">مدير</option>
-      </select>
+    <form
+      class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3"
+      @submit.prevent="submitUser"
+    >
+      <label class="flex flex-col gap-1">
+        <span class="text-[.82em] text-(--muted) font-medium">الاسم</span>
+        <input
+          type="text"
+          v-model.trim="newUser.name"
+          placeholder="الاسم"
+          autocomplete="off"
+          required
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[.82em] text-(--muted) font-medium"
+          >البريد الإلكتروني</span
+        >
+        <input
+          type="text"
+          v-model.trim="newUser.email"
+          dir="ltr"
+          autocomplete="off"
+          required
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[.82em] text-(--muted) font-medium">كلمة المرور</span>
+        <input
+          :type="showPw ? 'text' : 'password'"
+          v-model="newUser.password"
+          dir="ltr"
+          autocomplete="new-password"
+          required
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[.82em] text-(--muted) font-medium">الدور</span>
+        <select v-model="newUser.role" required>
+          <option value="staff">موظف (بدون نسخ احتياطي/استيراد)</option>
+          <option value="admin">مدير</option>
+        </select>
+      </label>
       <div class="flex items-center gap-3">
         <button class="btn primary" type="submit" :disabled="creating">
-          إضافة مستخدم
+          {{ creating ? "جاري الإضافة..." : "إضافة مستخدم" }}
         </button>
         <label class="flex items-center gap-1 text-sm"
           ><input type="checkbox" v-model="showPw" /> إظهار كلمة المرور</label
@@ -184,10 +216,23 @@ const deleteUser = (user) => {
       <button
         class="btn py-1 px-2 danger"
         :disabled="u._id === auth.user?._id"
-        @click="deleteUser(u)"
+        @click="openDeleteUserModal(u)"
       >
         حذف
       </button>
     </div>
   </section>
+  <BaseModal v-model="isOpen" title="حذف المستخدم" @close="closeModal">
+    <p>هل أنت متأكد من حذف المستخدم {{ selectedUser.name }}؟</p>
+    <div class="flex justify-end gap-3 mt-4">
+      <button class="btn secondary" @click="closeModal">إلغاء</button>
+      <button
+        class="btn danger"
+        :disabled="deleting"
+        @click="deleteUser(selectedUser)"
+      >
+        {{ deleting ? "جاري الحذف..." : "حذف" }}
+      </button>
+    </div>
+  </BaseModal>
 </template>

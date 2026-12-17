@@ -25,16 +25,23 @@ import {
   useImportCsv,
   useRestoreBackup,
 } from "@/composables/useData";
+import Loading from "@/components/Loading.vue";
 
 const { data: categories } = useCategoriesQuery();
-const { mutate: addCategoryMutation } = useCreateCategoryMutation();
-const { mutate: saveCategory } = useUpdateCategoryMutation();
-const { mutate: deleteCategoryMutation } = useDeleteCategoryMutation();
+const { mutate: addCategoryMutation, isPending: creatingCategory } =
+  useCreateCategoryMutation();
+const { mutate: saveCategory, isPending: savingCategory } =
+  useUpdateCategoryMutation();
+const { mutate: deleteCategoryMutation, isPending: deletingCategory } =
+  useDeleteCategoryMutation();
 
 const { data: suppliers } = useSuppliersQuery();
-const { mutate: addSupplierMutation } = useCreateSupplierMutation();
-const { mutate: saveSupplier } = useUpdateSupplierMutation();
-const { mutate: deleteSupplierMutation } = useDeleteSupplierMutation();
+const { mutate: addSupplierMutation, isPending: creatingSupplier } =
+  useCreateSupplierMutation();
+const { mutate: saveSupplier, isPending: savingSupplier } =
+  useUpdateSupplierMutation();
+const { mutate: deleteSupplierMutation, isPending: deletingSupplier } =
+  useDeleteSupplierMutation();
 
 const { mutate: fetchBackup, isPending: backupLoading } = useExportBackup();
 const { mutate: fetchCsv, isPending: csvLoading } = useExportCsv();
@@ -42,8 +49,16 @@ const { mutate: restoreBackup, isPending: restoring } = useRestoreBackup();
 const { mutate: importCsv, isPending: importing } = useImportCsv();
 
 const settingsStore = useSettingsStore();
+const savingGeneral = ref(false);
 const auth = useAuthStore();
 const { isOpen, openModal, closeModal } = useModal();
+
+const {
+  isOpen: isRestoreOpen,
+  openModal: openRestoreModal,
+  closeModal: closeRestoreModal,
+} = useModal();
+const pendingBackup = ref(null);
 
 const selectedCategory = ref(null);
 const categoryName = ref("");
@@ -55,6 +70,10 @@ watch(isOpen, (open) => {
     selectedCategory.value = null;
     selectedSupplier.value = null;
   }
+});
+
+watch(isRestoreOpen, (open) => {
+  if (!open) pendingBackup.value = null;
 });
 
 const gs = reactive({
@@ -105,6 +124,7 @@ const saveGeneral = async () => {
   if (!Number.isFinite(tax) || tax < 0 || tax > 100)
     return toast.error("نسبة الضريبة يجب أن تكون بين 0 و100");
 
+  savingGeneral.value = true;
   try {
     await settingsStore.updateSettings({
       warehouseName: name,
@@ -120,6 +140,7 @@ const saveGeneral = async () => {
   } catch (error) {
     toast.error(error?.message || "فشل حفظ الإعدادات");
   }
+  savingGeneral.value = false;
 };
 
 const editCategory = reactive({ key: "", old: "", val: "" });
@@ -318,25 +339,27 @@ const pickBackup = (event) => {
       return;
     }
 
-    if (
-      !window.confirm(
-        "الاستعادة هتستبدل كل البيانات الحالية (الأصناف والحركات والإعدادات). متأكد؟",
-      )
-    )
-      return;
-
-    restoreBackup(data, {
-      onSuccess: () => {
-        toast.success("تم استعادة النسخة الاحتياطية بنجاح");
-        setTimeout(() => window.location.reload(), 1000);
-      },
-      onError: (error) =>
-        toast.error(error.message || "فشل استعادة النسخة الاحتياطية"),
-    });
+    pendingBackup.value = data;
+    openRestoreModal();
   };
   reader.onerror = () => toast.error("تعذر قراءة الملف");
   reader.readAsText(file, "UTF-8");
   input.value = "";
+};
+
+const confirmRestore = () => {
+  const data = pendingBackup.value;
+  if (!data) return;
+
+  restoreBackup(data, {
+    onSuccess: () => {
+      toast.success("تم استعادة النسخة الاحتياطية بنجاح");
+      closeRestoreModal();
+      setTimeout(() => window.location.reload(), 1000);
+    },
+    onError: (error) =>
+      toast.error(error.message || "فشل استعادة النسخة الاحتياطية"),
+  });
 };
 
 const pickCsv = (event) => {
@@ -380,7 +403,7 @@ const modalTitle = computed(() => {
     >
       <header class="mb-2.5 flex items-center gap-2.5 flex-wrap">
         <h2>بيانات المتجر</h2>
-        <span v-if="settingsLoading" class="sub">جاري تحميل الإعدادات...</span>
+        <Loading v-if="settingsLoading" />
       </header>
       <div
         v-if="settingsError"
@@ -450,7 +473,13 @@ const modalTitle = computed(() => {
         /></label>
         <div class="flex flex-col gap-1">
           <span class="max-sm:hidden">&nbsp;</span
-          ><button class="btn primary" @click="saveGeneral">حفظ</button>
+          ><button
+            class="btn primary"
+            :disabled="savingGeneral"
+            @click="saveGeneral"
+          >
+            {{ savingGeneral ? "جاري الحفظ..." : "حفظ" }}
+          </button>
         </div>
       </div>
     </section>
@@ -472,7 +501,13 @@ const modalTitle = computed(() => {
             v-model="categoryName"
             placeholder="اسم فئة جديدة"
           />
-          <button class="btn primary" type="submit">إضافة</button>
+          <button
+            class="btn primary"
+            type="submit"
+            :disabled="creatingCategory"
+          >
+            {{ creatingCategory ? "جاري الإضافة..." : "إضافة" }}
+          </button>
         </form>
         <div class="flex flex-col gap-2 mb-2">
           <div
@@ -494,9 +529,10 @@ const modalTitle = computed(() => {
               />
               <button
                 class="btn py-1 px-2 primary"
+                disabled="savingCategory"
                 @click="updateCategory(category)"
               >
-                حفظ
+                {{ savingCategory ? "جاري الحفظ..." : "حفظ" }}
               </button>
               <button class="btn py-1 px-2" @click="editCategory.key = ''">
                 إلغاء
@@ -504,7 +540,9 @@ const modalTitle = computed(() => {
             </template>
             <template v-else>
               <div class="flex-1 min-w-32">
-                <b class="block font-bold wrap-break-word">{{ category.name }}</b
+                <b class="block font-bold wrap-break-word">{{
+                  category.name
+                }}</b
                 ><span class="text-(--muted) text-[.85em]"
                   >{{ category.itemsCount }} صنف</span
                 >
@@ -550,7 +588,13 @@ const modalTitle = computed(() => {
             v-model="supplierName"
             placeholder="اسم مورد جديد"
           />
-          <button class="btn primary" type="submit">إضافة</button>
+          <button
+            class="btn primary"
+            type="submit"
+            :disabled="creatingSupplier"
+          >
+            {{ creatingSupplier ? "جاري الإضافة..." : "إضافة" }}
+          </button>
         </form>
         <div class="flex flex-col gap-2 mb-2">
           <div
@@ -572,9 +616,10 @@ const modalTitle = computed(() => {
               />
               <button
                 class="btn py-1 px-2 primary"
+                :disabled="savingSupplier"
                 @click="updateSupplier(supplier)"
               >
-                حفظ
+                {{ savingSupplier ? "جاري الحفظ..." : "حفظ" }}
               </button>
               <button class="btn py-1 px-2" @click="editSupplier.key = ''">
                 إلغاء
@@ -582,7 +627,9 @@ const modalTitle = computed(() => {
             </template>
             <template v-else>
               <div class="flex-1 min-w-32">
-                <b class="block font-bold wrap-break-word">{{ supplier.name }}</b
+                <b class="block font-bold wrap-break-word">{{
+                  supplier.name
+                }}</b
                 ><span class="text-(--muted) text-[.85em]"
                   >{{ supplier.itemsCount }} صنف</span
                 >
@@ -634,7 +681,7 @@ const modalTitle = computed(() => {
           تنزيل نسخة احتياطية (JSON)
         </button>
         <button class="btn" :disabled="csvLoading" @click="exportItems">
-          تصدير الأصناف CSV
+          {{ csvLoading ? "جاري التحضير..." : "تصدير الأصناف (CSV)" }}
         </button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3.5">
@@ -672,11 +719,37 @@ const modalTitle = computed(() => {
         <div class="flex justify-end gap-3 mt-4">
           <button
             class="btn text-(--bad) border-(--bad)"
+            :disabled="deletingCategory || deletingSupplier"
             @click="confirmDelete"
           >
-            حذف
+            {{ deletingCategory || deletingSupplier ? "جاري الحذف..." : "حذف" }}
           </button>
           <button class="btn" @click="closeModal">إلغاء</button>
+        </div>
+      </div>
+    </BaseModal>
+
+    <BaseModal
+      v-model="isRestoreOpen"
+      title="استعادة نسخة احتياطية"
+      @close="closeRestoreModal"
+    >
+      <div>
+        <h3 class="mb-4 text-sm font-bold">
+          الاستعادة هتستبدل كل البيانات الحالية (الأصناف والحركات والإعدادات).
+        </h3>
+        <p>متأكد إنك عايز تكمل؟ مش هينفع ترجع في العملية دي.</p>
+        <div class="flex justify-end gap-3 mt-4">
+          <button
+            class="btn text-(--bad) border-(--bad)"
+            :disabled="restoring"
+            @click="confirmRestore"
+          >
+            {{ restoring ? "جاري الاستعادة..." : "استعادة" }}
+          </button>
+          <button class="btn" :disabled="restoring" @click="closeRestoreModal">
+            إلغاء
+          </button>
         </div>
       </div>
     </BaseModal>

@@ -443,7 +443,6 @@ const headers = [
 </template>
 
 <style scoped>
-/* الجدول للشاشات العريضة فقط، والبطاقات لما دونها */
 .items-table {
   display: none;
 }
