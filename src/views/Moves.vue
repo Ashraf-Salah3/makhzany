@@ -75,15 +75,15 @@ const panel =
 <template>
   <div class="flex flex-col gap-4.5">
     <section :class="panel">
-      <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <input
           v-model="searchInput"
           type="search"
-          class="col-span-2 sm:flex-1 sm:min-w-56"
+          class="ms:col-span-2"
           aria-label="بحث"
           placeholder="بحث بإسم الصنف أو رقم الفاتورة أو العميل/المورد"
         />
-        <select v-model="filters.type" class="sm:w-auto!" aria-label="النوع">
+        <select v-model="filters.type" aria-label="النوع">
           <option value="">كل الأنواع</option>
           <option value="in">دخول</option>
           <option value="out">خروج</option>
@@ -97,10 +97,16 @@ const panel =
           ><span class="sub">إلى</span>
           <input type="date" v-model="filters.dateTo" class="sm:w-auto!"
         /></label>
-        <button v-if="hasFilters()" class="btn col-span-2 sm:col-auto" @click="resetFilters">
+        <button
+          v-if="hasFilters()"
+          class="btn col-span-2 sm:col-auto"
+          @click="resetFilters"
+        >
           مسح الفلاتر
         </button>
-        <button class="btn col-span-2 sm:col-auto" @click="openMove('adjust')">تسجيل جرد</button>
+        <button class="btn col-span-2 sm:col-auto" @click="openMove('adjust')">
+          تسجيل جرد
+        </button>
       </div>
     </section>
 
@@ -137,29 +143,31 @@ const panel =
           >
           <span v-if="m.counterparty" class="sub">· {{ m.counterparty }}</span>
           <span class="flex-1 max-sm:hidden"></span>
-          <div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
-          <span v-if="m.type !== 'adjust'" class="font-bold num"
-            >{{ fmt(m.total) }} {{ currency }}</span
+          <div
+            class="flex items-center gap-2 max-sm:w-full max-sm:justify-between"
           >
-          <button
-            v-if="m.type !== 'adjust'"
-            class="btn sm"
-            @click="router.push(`/invoice/${m._id}`)"
-          >
-            {{
-              m.type === "out" && m.reason === "sale"
-                ? "طباعة الفاتورة"
-                : "طباعة"
-            }}
-          </button>
-          <button
-            class="btn sm p-1.5 w-8.5 h-8.5 text-(--bad) border-(--bad)"
-            title="حذف الحركة"
-            aria-label="حذف الحركة"
-            @click="askDelete(m)"
-          >
-            <AnOutlinedDelete />
-          </button>
+            <span v-if="m.type !== 'adjust'" class="font-bold num"
+              >{{ fmt(m.total) }} {{ currency }}</span
+            >
+            <button
+              v-if="m.type !== 'adjust'"
+              class="btn sm"
+              @click="router.push(`/invoice/${m._id}`)"
+            >
+              {{
+                m.type === "out" && m.reason === "sale"
+                  ? "طباعة الفاتورة"
+                  : "طباعة"
+              }}
+            </button>
+            <button
+              class="btn sm p-1.5 w-8.5 h-8.5 text-(--bad) border-(--bad)"
+              title="حذف الحركة"
+              aria-label="حذف الحركة"
+              @click="askDelete(m)"
+            >
+              <AnOutlinedDelete />
+            </button>
           </div>
         </header>
 
@@ -169,7 +177,9 @@ const panel =
             :key="i"
             class="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-1.5 border-t border-(--line) text-sm"
           >
-            <span class="w-full sm:w-auto sm:flex-1 min-w-0 wrap-break-word sm:truncate">
+            <span
+              class="w-full sm:w-auto sm:flex-1 min-w-0 wrap-break-word sm:truncate"
+            >
               {{ l.item?.name ?? "صنف محذوف" }}
               <span v-if="l.item?.sku" class="sub mono">{{ l.item.sku }}</span>
             </span>
@@ -204,8 +214,8 @@ const panel =
 
     <BaseModal v-model="isOpen" title="حذف الحركة" @close="closeModal">
       <p class="mb-2 font-bold">
-        ستُحذف حركة "{{ selected ? MOVE_TYPES[selected.type] : "" }}" وسيعود رصيد
-        الأصناف إلى ما كان عليه قبلها.
+        ستُحذف حركة "{{ selected ? MOVE_TYPES[selected.type] : "" }}" وسيعود
+        رصيد الأصناف إلى ما كان عليه قبلها.
       </p>
       <p class="sub">
         إذا أصبح الرصيد بالسالب (بسبب حركات لاحقة) سيُرفض الحذف.

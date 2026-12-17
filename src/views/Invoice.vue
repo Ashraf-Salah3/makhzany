@@ -5,6 +5,7 @@ import { storeToRefs } from "pinia";
 import { useMoveQuery } from "@/composables/useMoves";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { dt, fmtQty, MOVE_TYPES, reasonLabel } from "@/utils/helper";
+import Loading from "@/components/Loading.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -14,9 +15,8 @@ const {
   isError,
   error,
 } = useMoveQuery(computed(() => route.params.id));
-const { warehouseName, currency, phone, address, taxNumber } = storeToRefs(
-  useSettingsStore(),
-);
+const { warehouseName, currency, phone, address, taxNumber } =
+  storeToRefs(useSettingsStore());
 
 const isSale = computed(
   () => move.value?.type === "out" && move.value?.reason === "sale",
@@ -51,7 +51,7 @@ const back = () =>
       </button>
     </div>
 
-    <p v-if="isPending" class="sub">جاري تحميل الفاتورة...</p>
+    <Loading v-if="isPending" />
     <p v-else-if="isError" class="text-(--bad)" role="alert">
       {{ error?.message || "تعذر تحميل الفاتورة" }}
     </p>

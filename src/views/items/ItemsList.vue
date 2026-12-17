@@ -60,7 +60,8 @@ const { mutate: deleteItemMutation, isPending: isDeleting } =
 const { isOpen, openModal, closeModal } = useModal();
 
 const { sortedItems } = useItemsTable(items);
-const { data: categories, isPending: isCategoriesPending } = useCategoriesQuery();
+const { data: categories, isPending: isCategoriesPending } =
+  useCategoriesQuery();
 const settingsStore = useSettingsStore();
 const { currency } = storeToRefs(settingsStore);
 
@@ -155,7 +156,9 @@ const headers = [
           placeholder="ابحث بالاسم أو الكود أو الباركود"
           aria-label="بحث"
         />
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:flex md:items-center md:flex-1 gap-3">
+        <div
+          class="grid grid-cols-2 sm:grid-cols-3 md:flex md:items-center md:flex-1 gap-3"
+        >
           <select v-model="filters.category" aria-label="الفئة">
             <option value="">كل الفئات</option>
 
@@ -173,7 +176,11 @@ const headers = [
             <option value="false">متوفر</option>
             <option value="out">نفذ</option>
           </select>
-          <select v-model="sortBy" aria-label="الترتيب" class="max-sm:col-span-2">
+          <select
+            v-model="sortBy"
+            aria-label="الترتيب"
+            class="max-sm:col-span-2"
+          >
             <option value="name">ترتيب بالاسم</option>
             <option value="quantity">الأقل كمية</option>
             <option value="value">الأعلى قيمة</option>
@@ -302,13 +309,15 @@ const headers = [
           </div>
         </template>
       </v-data-table-server>
-
-
-      <!-- الموبايل والتابلت: بطاقات بدل الجدول -->
       <div class="items-cards flex flex-col gap-3">
-        <div v-if="!sortedItems.length" class="flex items-center flex-col py-9 px-4 gap-2.5">
+        <div
+          v-if="!sortedItems.length"
+          class="flex items-center flex-col py-9 px-4 gap-2.5"
+        >
           <p>لا توجد أصناف مطابقة.</p>
-          <button class="btn primary" @click="router.push('/items/new')">إضافة صنف</button>
+          <button class="btn primary" @click="router.push('/items/new')">
+            إضافة صنف
+          </button>
         </div>
         <article
           v-for="item in sortedItems"
@@ -319,7 +328,10 @@ const headers = [
             <div class="min-w-0">
               <h3 class="wrap-break-word">{{ item.name }}</h3>
               <span class="sub block truncate">
-                {{ item.categoryName || item.category }}<template v-if="item.location"> · {{ item.location }}</template>
+                {{ item.categoryName || item.category
+                }}<template v-if="item.location">
+                  · {{ item.location }}</template
+                >
               </span>
             </div>
             <span
@@ -348,7 +360,9 @@ const headers = [
             </div>
             <div class="min-w-0">
               <dt class="sub">القيمة</dt>
-              <dd class="m-0 font-bold">{{ item.stockValue }} {{ currency }}</dd>
+              <dd class="m-0 font-bold">
+                {{ item.stockValue }} {{ currency }}
+              </dd>
             </div>
           </dl>
 
@@ -367,10 +381,34 @@ const headers = [
           </span>
 
           <div class="grid grid-cols-4 gap-2">
-            <button class="btn bg-(--ok-soft) text-(--ok) border-transparent" aria-label="دخول" @click="openMoveModal('in', item)"><AkArrowDown /></button>
-            <button class="btn bg-(--warn-soft) text-(--warn) border-transparent" aria-label="خروج" @click="openMoveModal('out', item)"><AkArrowUp /></button>
-            <button class="btn" aria-label="تعديل" @click="router.push(`/items/${item._id}`)"><ByEdit /></button>
-            <button class="btn text-(--bad) border-(--bad)" aria-label="حذف" @click="openDeleteModal(item)"><AnOutlinedDelete /></button>
+            <button
+              class="btn bg-(--ok-soft) text-(--ok) border-transparent"
+              aria-label="دخول"
+              @click="openMoveModal('in', item)"
+            >
+              <AkArrowDown />
+            </button>
+            <button
+              class="btn bg-(--warn-soft) text-(--warn) border-transparent"
+              aria-label="خروج"
+              @click="openMoveModal('out', item)"
+            >
+              <AkArrowUp />
+            </button>
+            <button
+              class="btn"
+              aria-label="تعديل"
+              @click="router.push(`/items/${item._id}`)"
+            >
+              <ByEdit />
+            </button>
+            <button
+              class="btn text-(--bad) border-(--bad)"
+              aria-label="حذف"
+              @click="openDeleteModal(item)"
+            >
+              <AnOutlinedDelete />
+            </button>
           </div>
         </article>
       </div>

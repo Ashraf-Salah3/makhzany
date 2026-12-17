@@ -22,9 +22,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
-const { currency, taxRate: defaultTaxRate } = storeToRefs(
-  useSettingsStore(),
-);
+const { currency, taxRate: defaultTaxRate } = storeToRefs(useSettingsStore());
 const { mutate: createMove, isPending } = useCreateMoveMutation();
 const { data: suppliers } = useSuppliersQuery();
 
@@ -298,7 +296,7 @@ watch(
     </header>
 
     <form @submit.prevent="submit">
-      <div class="grid grid-cols-2 gap-4 my-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
         <label class="flex flex-col gap-1">
           <span>السبب</span>
           <select v-model="form.reason" required :disabled="mode === 'adjust'">
@@ -332,7 +330,11 @@ watch(
           </label>
           <label class="flex flex-col gap-1">
             <span>{{ counterpartyLabel }}</span>
-            <select v-if="isPurchase" v-model="form.counterparty" class="w-full">
+            <select
+              v-if="isPurchase"
+              v-model="form.counterparty"
+              class="w-full"
+            >
               <option value="">-- لا يوجد --</option>
               <option v-for="s in suppliers || []" :key="s._id" :value="s.name">
                 {{ s.name }}
@@ -387,7 +389,9 @@ watch(
           :key="line.id"
           class="grid grid-cols-2 sm:grid-cols-[minmax(0,1.6fr)_96px_110px_110px_36px] gap-2 items-end py-2.5 border-b border-(--line)"
         >
-          <div class="font-bold col-span-2 sm:col-span-1 min-w-0 wrap-break-word">
+          <div
+            class="font-bold col-span-2 sm:col-span-1 min-w-0 wrap-break-word"
+          >
             {{ line.name }}
             <div class="text-(--muted) text-[.85em]">
               المتاح {{ fmtQty(line.available) }} {{ line.unit }}
@@ -466,7 +470,10 @@ watch(
         <input type="text" v-model.trim="form.note" />
       </label>
 
-      <div v-if="isSale" class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 mt-3">
+      <div
+        v-if="isSale"
+        class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 mt-3"
+      >
         <label class="flex flex-col gap-1">
           <span>الخصم</span>
           <div class="flex gap-2">
@@ -516,7 +523,9 @@ watch(
             ><span class="num">{{ fmt(taxAmount) }} {{ currency }}</span>
           </p>
         </template>
-        <div class="flex items-center justify-between flex-wrap gap-x-4 gap-y-1 font-bold">
+        <div
+          class="flex items-center justify-between flex-wrap gap-x-4 gap-y-1 font-bold"
+        >
           <p>
             {{
               mode === "adjust"
