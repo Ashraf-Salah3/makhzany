@@ -1,0 +1,453 @@
+@layer theme, base, vuetify, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "vuetify/styles" layer(vuetify);
+
+@theme {
+  --f-body: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --f-display: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --f-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --surface2: #eceee9;
+  --line: #d8dcd3;
+  --ink: #1b2420;
+  --muted: #5b685f;
+  --accent: #0e6b58;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6ede6;
+  --ok: #2c7a31;
+  --ok-soft: #dcefdd;
+  --warn: #9a5700;
+  --warn-soft: #fbe8cc;
+  --bad: #b3261e;
+  --bad-soft: #f8dad6;
+  --info: #1f5ea8;
+  --info-soft: #dbe7f6;
+  --shadow: 0 1px 2px rgba(20, 30, 25, 0.06), 0 6px 20px rgba(20, 30, 25, 0.06);
+  --bottom-nav-h: 60px;
+  --bottom-nav-space: calc(
+    var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 20px
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613;
+    --surface: #1a211d;
+    --surface2: #222b26;
+    --line: #2f3a34;
+    --ink: #e7ede9;
+    --muted: #9fada4;
+    --accent: #4fc3a6;
+    --accent-ink: #06231c;
+    --accent-soft: #1d3a32;
+    --ok: #7fd186;
+    --ok-soft: #1d3320;
+    --warn: #f0b35a;
+    --warn-soft: #3a2b12;
+    --bad: #ff8c82;
+    --bad-soft: #3d1b18;
+    --info: #8fb9ee;
+    --info-soft: #1b2c42;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111613;
+  --surface: #1a211d;
+  --surface2: #222b26;
+  --line: #2f3a34;
+  --ink: #e7ede9;
+  --muted: #9fada4;
+  --accent: #4fc3a6;
+  --accent-ink: #06231c;
+  --accent-soft: #1d3a32;
+  --ok: #7fd186;
+  --ok-soft: #1d3320;
+  --warn: #f0b35a;
+  --warn-soft: #3a2b12;
+  --bad: #ff8c82;
+  --bad-soft: #3d1b18;
+  --info: #8fb9ee;
+  --info-soft: #1b2c42;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+@layer components {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--f-display);
+    margin: 0;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font-weight: 600 !important;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="search"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    min-width: 0;
+  }
+
+  small,
+  .sub {
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  .mono {
+    font-family: var(--f-mono);
+    font-size: 0.85em;
+
+    unicode-bidi: embed;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .loading {
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    color: var(--muted);
+    text-align: center;
+    gap: 8px;
+  }
+
+  .active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 0.2s ease;
+  }
+
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    cursor: pointer;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .btn:hover {
+    background: var(--surface2);
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .btn.primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn.out {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: transparent;
+  }
+
+  .btn.in {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: transparent;
+  }
+
+  .btn.danger {
+    color: var(--bad);
+    border-color: var(--bad);
+  }
+
+  .btn.sm {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+
+  .btn.icon {
+    padding: 6px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn svg.i {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Vuetify Theme Integration */
+
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* Vuetify surfaces */
+  .v-application {
+    background: var(--bg) !important;
+    color: var(--ink) !important;
+  }
+
+  .v-card,
+  .v-dialog .v-card,
+  .v-data-table,
+  .v-field,
+  .v-menu > .v-overlay__content {
+    background-color: var(--surface) !important;
+    color: var(--ink) !important;
+  }
+
+  .v-data-table-header,
+  .v-data-table-footer {
+    background-color: var(--surface2) !important;
+    color: var(--ink) !important;
+  }
+
+  .v-field {
+    border-color: var(--line);
+  }
+
+  .v-label,
+  .v-messages,
+  .v-data-table-header__content {
+    color: var(--muted) !important;
+  }
+}
+/* انتقال الصفحات (App.vue) */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* ============ Responsive ============ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px))
+    max(16px, env(safe-area-inset-right, 0px));
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* رأس الصفحة + أزرار الإجراءات */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@layer components {
+/* شريط التنقل السفلي (موبايل / تابلت) */
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding: 6px max(8px, env(safe-area-inset-left, 0px))
+    env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(20, 30, 25, 0.08);
+}
+
+.bottom-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.bottom-nav__link span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom-nav__link--active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+}
+
+@media (max-width: 1023.98px) {
+  /* أهداف لمس مريحة */
+  .btn {
+    min-height: 40px;
+  }
+
+  .btn.sm {
+    min-height: 34px;
+  }
+
+  .btn.icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 639.98px) {
+  body {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  /* 16px يمنع تكبير الصفحة تلقائيًا في iOS عند الضغط على الحقول */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* أزرار (خروج / دخول / صنف جديد) بعرض الشاشة */
+  .page-head {
+    align-items: stretch;
+  }
+
+  .page-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .page-actions .btn {
+    padding-inline: 8px;
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

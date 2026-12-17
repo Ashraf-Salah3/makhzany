@@ -1,0 +1,34 @@
+{
+  "name": "makhzany",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@kalimahapps/vue-icons": "^1.9.7",
+    "@mdi/font": "^7.4.47",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/vue-query": "^5.108.4",
+    "axios": "^1.21.1",
+    "date-fns": "^4.4.0",
+    "pinia": "^4.0.3",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.42",
+    "vue-router": "^5.3.1",
+    "vue-sonner": "^2.0.9",
+    "vue-spinner": "^3.0.2",
+    "vuetify": "^3.13.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.8",
+    "vite": "^8.2.2",
+    "vite-plugin-vue-devtools": "^8.2.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
