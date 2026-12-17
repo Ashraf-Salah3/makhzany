@@ -121,7 +121,9 @@
     font-size: 0.95rem;
     font-weight: 700;
   }
-
+  a {
+    text-decoration: none;
+  }
   button,
   input,
   select,
@@ -258,8 +260,6 @@
     height: 18px;
   }
 
-  /* Vuetify Theme Integration */
-
   :root:not([data-theme="dark"]) {
     color-scheme: light;
   }
@@ -299,7 +299,7 @@
     color: var(--muted) !important;
   }
 }
-/* انتقال الصفحات (App.vue) */
+
 .page-enter-active,
 .page-leave-active {
   transition:
@@ -312,8 +312,6 @@
   opacity: 0;
   transform: translateY(4px);
 }
-
-/* ============ Responsive ============ */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -332,7 +330,6 @@ canvas {
   max-width: 100%;
 }
 
-/* رأس الصفحة + أزرار الإجراءات */
 .page-head {
   display: flex;
   align-items: center;
@@ -349,52 +346,50 @@ canvas {
 }
 
 @layer components {
-/* شريط التنقل السفلي (موبايل / تابلت) */
-.bottom-nav {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 50;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
-  padding: 6px max(8px, env(safe-area-inset-left, 0px))
-    env(safe-area-inset-bottom, 0px);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -4px 16px rgba(20, 30, 25, 0.08);
-}
+  .bottom-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+    padding: 6px max(8px, env(safe-area-inset-left, 0px))
+      env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(20, 30, 25, 0.08);
+  }
 
-.bottom-nav__link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  line-height: 1.2;
-  text-align: center;
-}
+  .bottom-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-align: center;
+  }
 
-.bottom-nav__link span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+  .bottom-nav__link span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-.bottom-nav__link--active {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
+  .bottom-nav__link--active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
 }
 
 @media (max-width: 1023.98px) {
-  /* أهداف لمس مريحة */
   .btn {
     min-height: 40px;
   }
@@ -419,14 +414,12 @@ canvas {
     font-size: 1.3rem;
   }
 
-  /* 16px يمنع تكبير الصفحة تلقائيًا في iOS عند الضغط على الحقول */
   input,
   select,
   textarea {
     font-size: 16px !important;
   }
 
-  /* أزرار (خروج / دخول / صنف جديد) بعرض الشاشة */
   .page-head {
     align-items: stretch;
   }
