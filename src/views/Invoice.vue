@@ -66,7 +66,7 @@ const back = () =>
         <div>
           <h1 class="text-2xl!">{{ warehouseName || "مخزني" }}</h1>
           <p v-if="address" class="text-sm">{{ address }}</p>
-          <p v-if="phone" class="text-sm" dir="ltr">{{ phone }}</p>
+          <p v-if="phone" class="text-sm" dir="rtl">{{ phone }}</p>
           <p v-if="taxNumber" class="text-sm">
             الرقم الضريبي: <span dir="ltr">{{ taxNumber }}</span>
           </p>

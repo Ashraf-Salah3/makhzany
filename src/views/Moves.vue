@@ -75,15 +75,15 @@ const panel =
 <template>
   <div class="flex flex-col gap-4.5">
     <section :class="panel">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-end gap-3">
         <input
           v-model="searchInput"
           type="search"
-          class="ms:col-span-2"
+          class="sm:flex-1"
           aria-label="بحث"
           placeholder="بحث بإسم الصنف أو رقم الفاتورة أو العميل/المورد"
         />
-        <select v-model="filters.type" aria-label="النوع">
+        <select v-model="filters.type" class="sm:w-auto!" aria-label="النوع">
           <option value="">كل الأنواع</option>
           <option value="in">دخول</option>
           <option value="out">خروج</option>

@@ -310,8 +310,8 @@ watch(
           <input
             v-model="form.date"
             type="datetime-local"
-            dir="ltr"
-            lang="en-US"
+            dir="rtl"
+            lang="ar"
             class="mono"
             required
           />
